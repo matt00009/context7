@@ -12,8 +12,7 @@ function validateEncryptionKey(key: string): boolean {
 
 function encryptClientIp(clientIp: string): string {
   if (!validateEncryptionKey(ENCRYPTION_KEY)) {
-    console.error("Invalid encryption key format. Must be 64 hex characters.");
-    return clientIp; // Fallback to unencrypted
+    throw new Error("Invalid encryption key format. Must be 64 hex characters.");
   }
 
   try {
@@ -24,7 +23,7 @@ function encryptClientIp(clientIp: string): string {
     return iv.toString("hex") + ":" + encrypted;
   } catch (error) {
     console.error("Error encrypting client IP:", error);
-    return clientIp; // Fallback to unencrypted
+    throw new Error("Failed to encrypt client IP.");
   }
 }
 
