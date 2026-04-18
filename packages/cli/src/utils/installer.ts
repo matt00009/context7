@@ -1,5 +1,5 @@
 import { mkdir, writeFile, rm, symlink, lstat } from "fs/promises";
-import { join, resolve, dirname } from "path";
+import { join, resolve, dirname, relative, isAbsolute } from "path";
 
 import type { SkillFile } from "../types.js";
 
@@ -13,8 +13,10 @@ export async function installSkillFiles(
   for (const file of files) {
     const filePath = resolve(skillDir, file.path);
 
+    const relativePath = relative(skillDir, filePath);
+
     // Prevent directory traversal — resolved path must stay within skillDir
-    if (!filePath.startsWith(skillDir + "/") && filePath !== skillDir) {
+    if (relativePath.startsWith("..") || isAbsolute(relativePath)) {
       throw new Error(`Skill file path "${file.path}" resolves outside the target directory`);
     }
 
